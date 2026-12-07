@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SimMov — Movement Niterói</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Simulador de orçamentos e locação operacional Movement para condomínios.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="topbar-brand" data-go="home" aria-label="Início">
+    <img src="marca/movement-branco.svg" alt="Movement" class="topbar-logo">
+    <span class="topbar-city">Niterói</span>
+  </button>
+  <span class="topbar-tabela" id="topbar-tabela">Tabela —</span>
+</header>
+
+<main>
+  <!-- ============ INÍCIO ============ -->
+  <section class="screen active" id="screen-home">
+    <div class="hero">
+      <div class="hero-stripes" aria-hidden="true"></div>
+      <img src="marca/simbolo-verde.svg" class="hero-symbol" alt="" aria-hidden="true">
+      <p class="hero-kicker">SimMov · Projetos para condomínios</p>
+      <h1 class="hero-title">Orçamento e locação<br>em poucos toques.</h1>
+      <p class="hero-sub">Monte o projeto, simule as parcelas da locação operacional e envie o PDF ao cliente na hora.</p>
+    </div>
+
+    <div class="home-cards">
+      <button class="home-card home-card-primary" data-go="completo">
+        <span class="tag tag-green">Projeto sob medida</span>
+        <span class="home-card-title">Simulador Completo</span>
+        <span class="home-card-text">Catálogo integral Movement com busca. Ideal para o vendedor montar a proposta.</span>
+        <span class="home-card-cta">Começar projeto →</span>
+      </button>
+      <button class="home-card" data-go="rapido">
+        <span class="tag tag-dark">Cotação rápida</span>
+        <span class="home-card-title">Simulador Customizável</span>
+        <span class="home-card-text">Uma seleção de equipamentos escolhida por você, para o cliente simular sozinho.</span>
+        <span class="home-card-cta">Abrir simulador →</span>
+      </button>
+      <button class="home-card" data-go="historico">
+        <span class="tag tag-gray">Histórico</span>
+        <span class="home-card-title">Orçamentos salvos</span>
+        <span class="home-card-text" id="home-hist-resumo">Nenhum orçamento salvo ainda.</span>
+        <span class="home-card-cta">Ver histórico →</span>
+      </button>
+    </div>
+
+    <div class="home-recentes" id="home-recentes"></div>
+
+    <div class="author">
+      <span class="author-label">Idealização &amp; desenvolvimento</span>
+      <span class="author-name">Leo Signorelli</span>
+      <span class="author-role">Especialista em Projetos Movement</span>
+    </div>
+  </section>
+
+  <!-- ============ SIMULADOR COMPLETO ============ -->
+  <section class="screen" id="screen-completo">
+    <div class="screen-head">
+      <div>
+        <p class="screen-kicker">Catálogo integral</p>
+        <h2 class="screen-title">Simulador Completo</h2>
+      </div>
+      <button class="btn btn-ghost btn-sm" data-action="limpar-completo">Limpar</button>
+    </div>
+    <div class="edit-banner" id="edit-banner" hidden></div>
+
+    <div class="layout-2col">
+      <div class="col-main">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" class="search-ico" aria-hidden="true"><path d="M10 3a7 7 0 015.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1110 3zm0 2a5 5 0 100 10 5 5 0 000-10z"/></svg>
+          <input type="search" id="busca-completo" placeholder="Buscar equipamento (ex.: esteira, leg press, axis…)" autocomplete="off">
+        </div>
+        <div class="chips" id="chips-completo"></div>
+        <div id="catalogo-completo"></div>
+      </div>
+
+      <aside class="col-side" id="painel-completo"></aside>
+    </div>
+
+    <div class="sticky-bar" id="sticky-completo">
+      <div class="sticky-info">
+        <span class="sticky-count" id="sticky-completo-count">0 itens</span>
+        <span class="sticky-total" id="sticky-completo-total">R$ 0,00</span>
+      </div>
+      <button class="btn btn-green" data-action="ver-projeto">Ver projeto ↓</button>
+    </div>
+  </section>
+
+  <!-- ============ SIMULADOR CUSTOMIZÁVEL ============ -->
+  <section class="screen" id="screen-rapido">
+    <div class="screen-head">
+      <div>
+        <p class="screen-kicker">Cotação rápida</p>
+        <h2 class="screen-title">Simulador Customizável</h2>
+      </div>
+      <button class="btn btn-dark btn-sm" data-action="config-rapido">⚙ Escolher equipamentos</button>
+    </div>
+
+    <div class="layout-2col">
+      <div class="col-main">
+        <div id="lista-rapido"></div>
+      </div>
+      <aside class="col-side" id="painel-rapido"></aside>
+    </div>
+  </section>
+
+  <!-- ============ ORÇAMENTO ============ -->
+  <section class="screen" id="screen-orcamento">
+    <div class="screen-head">
+      <div>
+        <p class="screen-kicker" id="orc-kicker">Orçamento</p>
+        <h2 class="screen-title" id="orc-titulo">Orçamento</h2>
+      </div>
+      <button class="btn btn-ghost btn-sm" data-action="voltar-orcamento">← Voltar</button>
+    </div>
+
+    <div class="orc-layout">
+      <div class="orc-preview" id="orc-preview">
+        <div class="loading">Gerando documento…</div>
+      </div>
+
+      <div class="orc-actions">
+        <div class="card">
+          <span class="field-label">Tipo de PDF</span>
+          <div class="tipo-doc" role="radiogroup" aria-label="Tipo de PDF">
+            <button class="prazo active" data-action="tipo-doc" data-tipo="lista" role="radio" aria-checked="true"><span class="prazo-meses">Orçamento</span><span class="prazo-valor">Lista de valores</span></button>
+            <button class="prazo" data-action="tipo-doc" data-tipo="fotos" role="radio" aria-checked="false"><span class="prazo-meses">Orçamento</span><span class="prazo-valor">📷 Com fotos</span></button>
+          </div>
+          <label class="field-label" for="orc-nome-arquivo">Nome do arquivo</label>
+          <input type="text" id="orc-nome-arquivo" class="input">
+          <div class="orc-btns">
+            <button class="btn btn-green btn-lg" data-action="compartilhar-pdf">Enviar PDF</button>
+            <button class="btn btn-outline" data-action="baixar-pdf">Salvar PDF no aparelho</button>
+          </div>
+          <p class="hint" id="orc-salvo-info"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTÓRICO ============ -->
+  <section class="screen" id="screen-historico">
+    <div class="screen-head">
+      <div>
+        <p class="screen-kicker">Salvos neste aparelho</p>
+        <h2 class="screen-title">Histórico</h2>
+      </div>
+      <button class="btn btn-ghost btn-sm" data-action="menu-backup">Backup</button>
+    </div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" class="search-ico" aria-hidden="true"><path d="M10 3a7 7 0 015.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1110 3zm0 2a5 5 0 100 10 5 5 0 000-10z"/></svg>
+      <input type="search" id="busca-historico" placeholder="Buscar por cliente, vendedor ou nº" autocomplete="off">
+    </div>
+    <div id="lista-historico"></div>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <button data-go="home" class="nav-item active" data-nav="home"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></span><span>Início</span></button>
+  <button data-go="completo" class="nav-item" data-nav="completo"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5.5h16v3H4zM4 16h16v3H4z"/></svg></span><span>Completo</span></button>
+  <button data-go="rapido" class="nav-item" data-nav="rapido"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></span><span>Rápido</span></button>
+  <button data-go="historico" class="nav-item" data-nav="historico"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 110 20 10 10 0 010-20zm0 2.5a7.5 7.5 0 100 15 7.5 7.5 0 000-15zM11 7h2v5.2l3.5 2.1-1 1.7L11 13.3z"/></svg></span><span>Histórico</span><span class="nav-badge" id="nav-hist-badge" hidden>0</span></button>
+</nav>
+
+<!-- Modal genérico -->
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="modal-title">—</h3>
+      <button class="modal-close" data-action="fechar-modal" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="input-backup" accept="application/json,.json" hidden>
+
+
+<script src="js/catalogo.js"></script>
+<script src="js/imagens.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
