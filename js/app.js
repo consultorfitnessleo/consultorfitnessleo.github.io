@@ -736,6 +736,9 @@
       case 'voltar-orcamento': ir(origemOrcamento); break;
       case 'compartilhar-pdf': compartilharPdf(); break;
       case 'tipo-doc': mudarTipoDoc(el.getAttribute('data-tipo')); break;
+      case 'verificar-atualizacao': verificarAtualizacao(true); break;
+      case 'aplicar-atualizacao': aplicarAtualizacao(); break;
+      case 'fechar-atualizacao': $('update-bar').hidden = true; break;
       case 'baixar-pdf':
         obterPdf().then(function (p) { baixar(p.blob, p.nome); toast('PDF salvo em <b>Downloads</b>.'); }); break;
       case 'hist-abrir': { var h = buscarHist(id); if (h) abrirOrcamento(JSON.parse(JSON.stringify(h)), 'historico'); break; }
@@ -800,7 +803,94 @@
   var inicial = (location.hash || '').replace('#', '');
   ir(['completo', 'rapido', 'historico'].indexOf(inicial) >= 0 ? inicial : 'home');
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+  /* =========================================================
+     ATUALIZAÇÃO DO APP
+     Compara js/versao.js do site com a versão em uso.
+     ========================================================= */
+  var swReg = null, versaoNova = null, atualizando = false;
+  var K_ATUALIZADO = 'simmov2_atualizado_de';
+
+  function cmpVersao(a, b) {
+    var x = String(a).split('.'), y = String(b).split('.');
+    for (var i = 0; i < Math.max(x.length, y.length); i++) {
+      var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0);
+      if (d) return d;
+    }
+    return 0;
   }
+
+  function lerVersaoDoSite() {
+    return fetch('js/versao.js?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(function (t) {
+        var v = (t.match(/APP_VERSAO\s*=\s*['"]([^'"]+)/) || [])[1];
+        var n = (t.match(/APP_NOVIDADES\s*=\s*['"]([^'"]*)/) || [])[1] || '';
+        if (!v) throw new Error('sem versão');
+        return { versao: v, novidades: n };
+      });
+  }
+
+  function verificarAtualizacao(manual) {
+    if (manual) $('versao-btn').textContent = 'Verificando…';
+    return lerVersaoDoSite().then(function (site) {
+      mostrarVersao();
+      if (cmpVersao(site.versao, APP_VERSAO) > 0) {
+        versaoNova = site;
+        $('update-info').textContent = 'Versão ' + site.versao + (site.novidades ? ' · ' + site.novidades : '');
+        $('update-bar').hidden = false;
+        if (swReg) swReg.update().catch(function () {});   // já vai baixando em segundo plano
+      } else if (manual) {
+        toast('Você já está na versão mais recente (<b>' + esc(APP_VERSAO) + '</b>).');
+      }
+    }).catch(function () {
+      mostrarVersao();
+      if (manual) toast('Sem internet agora. Tente de novo quando estiver conectado.');
+    });
+  }
+
+  function aplicarAtualizacao() {
+    if (atualizando) return;
+    atualizando = true;
+    var btn = document.querySelector('[data-action="aplicar-atualizacao"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Atualizando…'; }
+    try { localStorage.setItem(K_ATUALIZADO, APP_VERSAO); } catch (e) {}
+    var recarregar = function () { location.reload(); };
+    if (!swReg) return recarregar();
+    // baixa a versão nova e recarrega quando ela assumir (com limite de tempo)
+    var feito = false;
+    var fim = function () { if (!feito) { feito = true; recarregar(); } };
+    navigator.serviceWorker.addEventListener('controllerchange', fim);
+    swReg.update().catch(function () {}).then(function () {
+      if (!swReg.installing && !swReg.waiting) setTimeout(fim, 600);
+    });
+    setTimeout(fim, 15000);
+  }
+
+  function mostrarVersao() {
+    $('versao-btn').textContent = 'Versão ' + APP_VERSAO + ' · Verificar atualização';
+  }
+
+  function avisarSeAtualizou() {
+    var de = null;
+    try { de = localStorage.getItem(K_ATUALIZADO); localStorage.removeItem(K_ATUALIZADO); } catch (e) {}
+    if (de && de !== APP_VERSAO) {
+      toast('App atualizado para a versão <b>' + esc(APP_VERSAO) + '</b>.' + (APP_NOVIDADES ? '<br>' + esc(APP_NOVIDADES) : ''), 5000);
+    }
+  }
+
+  mostrarVersao();
+  avisarSeAtualizou();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // updateViaCache 'none': ao procurar versão nova, ignora o cache do navegador
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { swReg = r; }).catch(function () {});
+  }
+  verificarAtualizacao(false);
+  // confere de novo quando o app volta para a frente (ex.: ficou aberto em segundo plano)
+  var ultimaVerif = Date.now();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && Date.now() - ultimaVerif > 60000) {
+      ultimaVerif = Date.now();
+      verificarAtualizacao(false);
+    }
+  });
 })();

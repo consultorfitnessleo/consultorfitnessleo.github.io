@@ -63,6 +63,7 @@
       <span class="author-label">Idealização &amp; desenvolvimento</span>
       <span class="author-name">Leo Signorelli</span>
       <span class="author-role">Especialista em Projetos Movement</span>
+      <button class="versao-btn" data-action="verificar-atualizacao" id="versao-btn">Versão — · Verificar atualização</button>
     </div>
   </section>
 
@@ -187,10 +188,17 @@
   </div>
 </div>
 
+<div class="update-bar" id="update-bar" hidden>
+  <div class="update-text"><b>Nova versão disponível</b><span id="update-info"></span></div>
+  <button class="btn btn-green btn-sm" data-action="aplicar-atualizacao">Atualizar</button>
+  <button class="update-close" data-action="fechar-atualizacao" aria-label="Agora não">✕</button>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="input-backup" accept="application/json,.json" hidden>
 
 
+<script src="js/versao.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/imagens.js"></script>
 <script src="js/pdf.js"></script>

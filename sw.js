@@ -1,8 +1,9 @@
 /* SimMov — Service Worker (funciona offline após o 1º acesso).
-   Ao publicar uma nova versão, aumente o número de VERSAO. */
-var VERSAO = 'simmov-v2.2.2';
+   A versão vem de js/versao.js: ao publicar, aumente APP_VERSAO lá. */
+importScripts('js/versao.js');
+var VERSAO = 'simmov-v' + APP_VERSAO;
 var ARQUIVOS = [
-  './', 'index.html', 'css/app.css', 'js/catalogo.js', 'js/pdf.js', 'js/app.js', 'manifest.webmanifest',
+  './', 'index.html', 'css/app.css', 'js/versao.js', 'js/catalogo.js', 'js/pdf.js', 'js/app.js', 'manifest.webmanifest',
   'marca/movement-branco.svg', 'marca/simbolo-verde.svg', 'marca/simbolo-preto.svg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'js/imagens.js'
 ];
@@ -16,7 +17,10 @@ try {
 } catch (e) {}
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSAO).then(function (c) { return c.addAll(ARQUIVOS); }).then(function () { return self.skipWaiting(); }));
+  // cache: 'reload' ignora o cache do navegador e baixa tudo direto do site
+  e.waitUntil(caches.open(VERSAO).then(function (c) {
+    return c.addAll(ARQUIVOS.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -39,8 +43,10 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (url.origin !== location.origin) return;
-  // Arquivos do app: rede primeiro (pega atualizações), cache se offline
-  e.respondWith(fetch(req).then(function (resp) {
+  // Arquivos do app: rede primeiro (pega atualizações), cache se offline.
+  // Fotos usam o cache normal; o resto sempre confere com o site.
+  var foto = url.pathname.indexOf('/img/') >= 0;
+  e.respondWith(fetch(req, foto ? undefined : { cache: 'no-cache' }).then(function (resp) {
     var copia = resp.clone();
     caches.open(VERSAO).then(function (c) { c.put(req, copia); });
     return resp;
