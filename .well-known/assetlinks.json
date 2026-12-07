@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.consultorfitnessleo.simmov",
+        "sha256_cert_fingerprints": ["56:02:6A:CB:2B:15:FE:51:12:83:D0:F4:2D:C0:3E:CC:98:96:F7:00:C5:32:F9:B7:53:7F:CA:94:DB:3B:A4:36"]
+      }
+    }]
